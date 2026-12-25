@@ -525,12 +525,33 @@ function morbido(pts,raggi,mat,sch=1,seg=70){const c=new THREE.CatmullRomCurve3(
  ca.add(morbido([V(.06,.16,-.12),V(0,-.1,.06),V(-.02,-.6,.1),V(0,-1.15,.1),V(-.06,-1.5,.12),V(-.36,-1.72,.16),V(-.78,-1.74,.2),V(-1.0,-1.7,.22)],[.17,.2,.27,.27,.33,.29,.27,.04],maglia,.62,90));}
 const mutande=panno(s=>{s.moveTo(-.75,.4);s.lineTo(.75,.4);s.lineTo(.8,-.1);s.quadraticCurveTo(.35,-.12,.22,-.62);s.lineTo(-.22,-.62);s.quadraticCurveTo(-.35,-.12,-.8,-.1);s.closePath();},false,.08);mutande.scale.setScalar(1.35);mutande.position.set(-1.55,-1.62,.0);mutande.rotation.y=.1;intrusi.robot.add(mutande);
 const tuttoVisibile=v=>{for(const q of[...vampe,colonna,bagliore,getto,pallaVola,tappoVola,bocche])q.visible=v;monete.visible=v;for(const k in intrusi)intrusi[k].visible=v;for(const k in OGG)OGG[k].g.visible=v||k===oggetto;for(const k in MONT)MONT[k].g.visible=v;};
+// ---- introduzione: il casco da ingegnere di Einstein Coding (stesso giallo dipinto del robot sub) ----
+let introC=null;const casco=(()=>{const g=new THREE.Group(),R1=.95,SY=.88,SZ=1.16,gi=bagna(new THREE.MeshStandardMaterial({map:ruggine[1],bumpMap:ruggine[1],bumpScale:.25,color:'#ffa800',roughness:.38,side:THREE.DoubleSide}),{luce:'outgoingLight*=vec3(1.6,1.3,1.);outgoingLight+=vec3(.10,.055,.0);'});
+ const cu=M(new THREE.SphereGeometry(R1,56,32,0,Math.PI*2,0,Math.PI/2),gi);cu.scale.set(1,SY,SZ);g.add(cu);
+ // falda: stretta intorno, lunga davanti, un po' piegata in giu'
+ const s=new THREE.Shape(),b=new THREE.Path();for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,c=Math.max(0,Math.sin(a)),w=R1+.09+.40*Math.pow(c,1.6);s[i?'lineTo':'moveTo'](Math.cos(a)*(R1+.09),Math.sin(a)*w*SZ);b[i?'lineTo':'moveTo'](Math.cos(-a)*R1*.985,Math.sin(-a)*R1*.985*SZ);}s.holes.push(b);
+ const f=new THREE.ExtrudeGeometry(s,{depth:.035,bevelEnabled:true,bevelSize:.022,bevelThickness:.022,bevelSegments:4});f.rotateX(Math.PI/2);{const p=f.attributes.position;for(let i=0;i<p.count;i++){const d=Math.max(0,p.getZ(i)-R1*SZ);p.setY(i,p.getY(i)+.02-d*d*.5);}f.computeVertexNormals();const u=f.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*.4,u.getY(i)*.4);}g.add(M(f,gi));
+ // tre costole in rilievo
+ for(const x of[-.2,0,.2]){const p=[];for(let i=0;i<=30;i++){const a=.9+(Math.PI-1.1)*i/30,r=Math.sqrt(R1*R1-x*x);p.push(V(x,Math.sin(a)*r*SY+.004,Math.cos(a)*r*SZ*(1)));}g.add(M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.reverse()),50,x?.045:.062,12),gi));}
+ const fa=M(new THREE.TorusGeometry(R1*.93,.04,10,60),gola);fa.rotation.x=Math.PI/2;fa.scale.set(1,SZ,1);fa.position.y=.05;g.add(fa);
+ // il volto di Einstein Coding sulla fronte
+ const lo=TL.load('prova/trame/logo-einstein.png');lo.colorSpace=THREE.SRGBColorSpace;lo.anisotropy=8;const e=new THREE.Mesh(new THREE.SphereGeometry(R1+.012,28,28,Math.PI/2-.42,.84,.78,.70),bagna(new THREE.MeshStandardMaterial({map:lo,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}),{luce:'outgoingLight*=1.25;'}));e.scale.copy(cu.scale);g.add(e);return g;})();
+const cascoMano=()=>{intrusi.palombaro.add(casco);casco.position.set(-3.84,1.02,1.22);casco.rotation.set(.16,.12,.1);casco.scale.setScalar(1);};cascoMano();
+// spalle cucite della tuta: chiudono l'attacco delle maniche; si vedono solo qui, nel gioco il palombaro resta com'era
+const spalle=new THREE.Group();spalle.visible=false;intrusi.palombaro.add(spalle);
+{const pa=(x,y,z,a,b,c,rz=0)=>{const o=M(new THREE.SphereGeometry(1,48,32),TELA);o.scale.set(a,b,c);o.position.set(x,y,z);o.rotation.z=rz;spalle.add(o);};pa(0,-2.42,0,1.72,.86,1.2);pa(-1.32,-2.12,.16,.72,.56,.62,.12);pa(1.32,-2.08,.03,.62,.56,.56,-.5);}
+// braccio col gomito, solo per l'introduzione: spalla, gomito con la toppa di cuoio, polso
+const braccioLungo=(()=>{const c=intrusi.palombaro.children,i=c.findIndex(o=>o.geometry&&o.geometry.type==='TorusGeometry'&&o.geometry.parameters.radius===.34),cu=c[i].material,S=V(-1.25,-2.1,.15),G=V(-2.78,-1.72,.62),P=V(-2.95,.5,1.05),fra=(a,b,k)=>a.clone().lerp(b,k);
+ spalle.add(morbido([S,fra(S,G,.33),fra(S,G,.66),G],[.55,.47,.5,.42],TELA,1,40),morbido([G,fra(G,P,.25),fra(G,P,.5),fra(G,P,.75),P],[.42,.47,.4,.41,.33],TELA,1,50));
+ const g=M(new THREE.SphereGeometry(.435,32,24),TELA);g.position.copy(G);spalle.add(g);const t=M(new THREE.SphereGeometry(.4,32,20),cu);t.scale.set(.62,.95,.8);t.position.set(G.x-.21,G.y-.17,G.z+.12);t.rotation.z=.75;spalle.add(t);
+ for(const k of[.16,.27]){const p=fra(G,P,k),r=M(new THREE.TorusGeometry(.425,.05,12,36),TELA);r.position.copy(p);r.quaternion.setFromUnitVectors(V(0,0,1),P.clone().sub(G).normalize());r.rotateX(k>.2?.22:-.2);spalle.add(r);}
+ return c[i-1];})();
 function passo(t,dt){T.value=t;scene.fog.color.r=t;muovi(t,dt);
  const y=alt(0,0)+.02+alza*CORSA();carico.position.y=y;sotto.position.y=hgo;sotto.rotation.z=(alza>.01?Math.sin(t*.7)*.014:0)+dondola;tendi(y);
  const f=Math.max(0,1-alza*4);ombC[0].w=ombC[1].w=.64*f+.34;ombC[2].w=.3*f+.24;for(const o of ombC)o.z=(oggetto==='cannone'?1.6:1.3)+Math.min(1,alza*2)*.6;
  for(const o of bolle){const p=o.geometry.attributes.position;for(let i=0;i<o.n;i++){const u=uB[o.inizio+i],k=(u.f+t*u.v)%1;p.setXYZ(i,u.x+Math.sin(t*3+u.f*40)*.07,y+.8+k*Math.max(0,SUP-y-1.),Math.min(u.z,ZF-.4));}p.needsUpdate=true;o.visible=y<SUP-2.5;}
  pul.position.x=Math.sin(t*.1)*.6;pul.position.y=Math.sin(t*.17)*.2-.4;
- cam.position.set(.8+Math.sin(t*.13)*.35,9.1+Math.sin(t*.19)*.08,22.3);if(scossa>0){cam.position.x+=Math.sin(t*71)*scossa*.16;cam.position.y+=Math.sin(t*83)*scossa*.16;}cam.lookAt(.8,9.1,-1);}
+ cam.position.set(.8+Math.sin(t*.13)*.35,9.1+Math.sin(t*.19)*.08,22.3);if(scossa>0){cam.position.x+=Math.sin(t*71)*scossa*.16;cam.position.y+=Math.sin(t*83)*scossa*.16;}cam.lookAt(.8,9.1,-1);if(introC)muoviIntro(dt);}
 tuttoVisibile(true);await R.compileAsync(scene,cam);tuttoVisibile(false);   // tutto pronto prima di mostrare: nessuno scatto
 let pr=performance.now();window.__fermo=t=>{R.setAnimationLoop(null);if(nitido!==1){nitido=1;R.setPixelRatio(1);misura();}R.setAnimationLoop(()=>{passo(t,0);disegna();});passo(t,0);disegna();};
 R.setAnimationLoop(n=>{const dt=Math.min(.05,(n-pr)/1000);pr=n;passo(n/1000,dt);disegna();});
@@ -538,11 +559,13 @@ for(const o of[rel,sopra,sab,sabF,sup,supF,cielo,mensola,...posati]){o.updateMat
 // se il computer e' lento si abbassa da sola la nitidezza, mai la fluidita'
 let nf=0,tf=performance.now();setInterval(()=>{const q=(fot-nf)*1000/(performance.now()-tf);nf=fot;tf=performance.now();const v=nitido;if(q<46&&nitido>.62)nitido=Math.max(.62,nitido-.1);if(nitido!==v&&!document.hidden){punti();misura();}},1500);
 scene.traverse(o=>{if(o.isMesh&&(o.material.type==='ShaderMaterial'||(o.geometry.type==='PlaneGeometry'&&!o.material.map)))o.userData.sfondo=true;});fondo.userData.sfondo=true;window.__scena={THREE,scene,cam,R,carico,raggi,rel,sopra,sab,pul,sup,piano};window.__realismo={THREE,scene,cam,protagonista:()=>carico};
-const noti=[...posati,rel,sopra,carico,piano,mensola,schizzi,...vampe,colonna,bagliore,getto,pallaVola,tappoVola,...Object.values(intrusi)];
-window.__collisioni={THREE,scene:[scene],tocchi:[['oggetto','carrucola bassa'],['argano','mensola'],['carrucola alta','gru'],['oggetto','gancio'],['gancio','carrucola bassa']],oggetti:()=>{const m=Object.values(MONT).find(q=>q.g.visible)||MONT[numero],pezzi=new Set([...m.su,argano,...Object.values(MONT).filter(q=>q!==m).map(q=>q.g)]);return[...posati.map((o,i)=>({nome:'posato '+i,tipo:i<nR||o.lontano?'sfondo':'solido',o,cam})),...scene.children.filter(o=>!o.isLight&&!noti.includes(o)).map((o,i)=>({nome:'ambiente '+i,tipo:'sfondo',o})),
+const noti=[...posati,rel,sopra,carico,piano,mensola,schizzi,...vampe,colonna,bagliore,getto,pallaVola,tappoVola,casco,...Object.values(intrusi)];
+window.__collisioni={THREE,scene:[scene],tocchi:[['oggetto','carrucola bassa'],['argano','mensola'],['carrucola alta','gru'],['oggetto','gancio'],['gancio','carrucola bassa'],['casco','palombaro']],oggetti:()=>{const m=Object.values(MONT).find(q=>q.g.visible)||MONT[numero],pezzi=new Set([...m.su,argano,...Object.values(MONT).filter(q=>q!==m).map(q=>q.g)]);return[...posati.map((o,i)=>({nome:'posato '+i,tipo:i<nR||o.lontano?'sfondo':'solido',o,cam})),...scene.children.filter(o=>!o.isLight&&!noti.includes(o)).map((o,i)=>({nome:'ambiente '+i,tipo:'sfondo',o})),
  // effetti (fuoco, acqua): niente collisione; palla e tappo in volo: solidi
  ...[...vampe,colonna,bagliore,getto].filter(o=>o.visible).map((o,i)=>({nome:'effetto '+i,tipo:'sfondo',o})),...[['palla in volo',pallaVola],['tappo in volo',tappoVola]].filter(q=>q[1].visible).map(([nome,o])=>({nome,tipo:'solido',o,cam})),
- ...Object.entries(intrusi).filter(([k,o])=>o.visible).map(([k,o])=>({nome:k,tipo:'solido',o,cam})),{nome:'oggetto',tipo:'solido',o:OGG[oggetto].g,cam,intero:true},
+ ...Object.entries(intrusi).filter(([k,o])=>o.visible).map(([k,o])=>({nome:k,tipo:'solido',o,cam})),...(casco.parent===scene&&casco.visible?[{nome:'casco',tipo:'solido',o:casco,cam}]:[]),
+ // nell'introduzione la camera viaggia: il forziere deve stare tutto in vista solo nelle scene che parlano di lui
+ {nome:'oggetto',tipo:'solido',o:OGG[oggetto].g,cam,intero:!introC||(introC.apre>.4&&introC.sale<0)},
  ...piano.children.filter(o=>o!==argano&&!Object.values(MONT).some(q=>q.g===o)&&o.visible).map((o,i)=>({nome:'gru e corde '+i,tipo:'sfondo',o})),
  // montaggio attivo: corde (reggono e avvolgono: sfondo, come nella scena) e ferri del gancio (solidi)
  ...m.g.children.filter(o=>o!==m.mobile&&!m.su.includes(o)&&o.visible).map((o,i)=>({nome:'gru e corde '+(100+i),tipo:'sfondo',o})),
@@ -552,6 +575,11 @@ window.__collisioni={THREE,scene:[scene],tocchi:[['oggetto','carrucola bassa'],[
 window.__alza=v=>{fermoGioco=true;alza=meta=v;passo(7.3,0);disegna();disegna();};/* ================= IL GIOCO ================= */
 const $=s=>document.querySelector(s),HOME_URL='/giochi-junior/';let MUTO=false;function vaiHome(){location.href=HOME_URL;}
 const VOCEG=/*VOCEG*/{
+ "Ciurma, cerchiamo i tesori in fondo al mare!": "e-0451eafc03.mp3",
+ "Eccolo! Un tesoro pieno d'oro!": "e-2a68782f19.mp3",
+ "Accidenti! Le carrucole non funzionano!": "e-5d609c19bf.mp3",
+ "Ci serve un piccolo ingegnere di Einstein Coding!": "e-8f499d3b2d.mp3",
+ "Sei tu! Ecco il tuo casco da ingegnere.": "e-d1bf1268b3.mp3",
  "I marinai alzano le cose pesanti con le carrucole.": "e-fce14ccffc.mp3",
  "Questa è una carrucola: ci gira la corda.": "e-215a2d356a.mp3",
  "Una corda regge un peso solo.": "e-e7b04d2e0b.mp3",
@@ -644,11 +672,11 @@ function disegnaPesi(){const y=carico.position.y,m=MONT[numero],su=['tira','tuto
   else{p=sch(carico,oggetto==='cannone'?-3.75:oggetto==='tesoro'?-3:-2.7,.62,.8);if(pesiOra>2){p[0]-=(i%2)*72+(i>1?20:0);p[1]+=(i>1?34:-20)*innerHeight/800;}else p[0]-=i*62;d.classList.remove('male');}
   const ve=rotto>=0?.42:.18;d.k=d.k===undefined?k:d.k+(k-d.k)*ve;d.firstElementChild.style.scale=d.k;d.x=d.x===undefined?p[0]:d.x+(p[0]-d.x)*ve;d.y=d.y===undefined?p[1]:d.y+(p[1]-d.y)*ve;puntaA(d,d.x,d.y);}}
 function vista(){const s=fase==='scegli';$('#scelte').hidden=!(['scegli','tira','cade','sbaglio'].includes(fase)||tutScelta);document.querySelectorAll('.scelta').forEach(b=>{const n=+b.dataset.n;b.disabled=!s||sbagliate.includes(n);b.classList.toggle('su',!s&&n===numero&&(!tutScelta||tutScelta===n)&&fase!=='sbaglio'&&fase!=='cade');b.classList.toggle('no',sbagliate.includes(n)||((fase==='sbaglio'||fase==='cade')&&n===numero));b.classList.toggle('luce',tutScelta===n||((s||(fase==='sbaglio'&&sbagliate.includes(numero)))&&errs>0&&!sbagliate.includes(n)&&(errs===1?(verso==='troppe'?n<ultimo:n>ultimo):n===GIUSTE(LIVELLI[liv].pesi))));});
- $('#ruota').hidden=fase!=='tira';$('#ruota').classList.toggle('luce',fase==='tira'&&giri===0);$('#avanti').hidden=fase!=='avanti';$('#avanti').classList.toggle('luce',fase==='avanti');$('#stop').hidden=!['tutorial','tutorialPesi','tira','vinto'].includes(fase);
+ $('#ruota').hidden=fase!=='tira';$('#ruota').classList.toggle('luce',fase==='tira'&&giri===0);$('#avanti').hidden=fase!=='avanti';$('#avanti').classList.toggle('luce',fase==='avanti');$('#tappe').style.visibility=fase==='intro'?'hidden':'';$('#stop').hidden=!['intro','tutorial','tutorialPesi','tira','vinto'].includes(fase);
  const L=LIVELLI[liv],me=$('#metro');me.hidden=!((L.poca&&['scegli','tira','cade','sbaglio'].includes(fase))||tutMetro>=0);if(tutMetro>=0)me.querySelector('b').style.height=tutMetro*50+'%';else if(!me.hidden){const tot=GIUSTE(L.pesi)*GIRI,re=Math.max(0,tot-giri);me.querySelector('b').style.height=(re/16*100)+'%';me.classList.toggle('finita',re===0&&meta<.99);}
  const f=$('#freccia');f.hidden=true;let q=null;if(fase==='avanti'){const r=$('#avanti').getBoundingClientRect();q=[r.left-62,r.top+75];}else if(s&&errs>1){const r=document.querySelector(`.scelta[data-n="${GIUSTE(L.pesi)}"]`).getBoundingClientRect();q=[r.right+142,r.top+74,180];}else if(frecciaMetro){const r=me.getBoundingClientRect();q=[r.left-62,r.top+190];}else if(fase==='tira'&&giri===0){const r=sch(argano,0,0,1);q=[r[0]-178,r[1]];}
  if(q){f.hidden=false;puntaA(f,q[0],q[1]);f.style.transform=q[2]?`rotate(${q[2]}deg)`:'';}}
-let ultimo=0,verso='',tutScelta=0,tutMetro=-1,frecciaMetro=false;const cambia=f=>{fase=f;tFase=0;vista();};
+let ultimo=0,verso='',tutScelta=0,tutMetro=-1,frecciaMetro=false;const cambia=f=>{if(introC&&f!=='intro')fineIntro();fase=f;tFase=0;vista();};
 let nitidezza=0,fermaT=0;
 
 /* ---------- livelli ---------- */
@@ -672,14 +700,14 @@ async function vinto(){const mio=++turno,L=LIVELLI[liv],ultimo=liv===LIVELLI.len
  cambia('avanti');di('avanti');}
 async function chiudi(){const mio=++turno;fase='finito';disegnaTappe();vista();if(!await di('finito')||mio!==turno)return;premioFinale();}
 $('#avanti').onclick=()=>{if(fase==='avanti')apri(liv+1);};
-function ferma(){turno++;zitti();$('#puntatore').setAttribute('hidden','');if(fase==='vinto'){premio=null;if(liv===LIVELLI.length-1)return chiudi();cambia('avanti');return;}if(fase.startsWith('tutorial')){localStorage.setItem('tesoro-tutorial','1');return apri(0);}meta=0;giri=0;rotto=-1;finoA=0;cambia('scegli');tScelta=0;}
+function ferma(){turno++;zitti();$('#puntatore').setAttribute('hidden','');if(fase==='intro')return saltaIntro();if(fase==='vinto'){premio=null;if(liv===LIVELLI.length-1)return chiudi();cambia('avanti');return;}if(fase.startsWith('tutorial')){localStorage.setItem('tesoro-tutorial','1');return apri(0);}meta=0;giri=0;rotto=-1;finoA=0;cambia('scegli');tScelta=0;}
 $('#stop').onclick=ferma;$('#muto').onclick=()=>{Suono.sblocca();Suono.cambiaMuto();};
 let premuta=null;const rilascia=()=>{clearInterval(premuta);premuta=null;};
 $('#ruota').addEventListener('pointerdown',e=>{e.preventDefault();Suono.sblocca();tira();rilascia();premuta=setInterval(tira,330);});addEventListener('pointerup',rilascia);addEventListener('pointercancel',rilascia);addEventListener('blur',rilascia);
 
 /* ---------- tutorial: una volta sola, la scena lo fa da sola ---------- */
 const SP_TUT=["I marinai alzano le cose pesanti con le carrucole.","Questa è una carrucola: ci gira la corda.","Una corda regge un peso solo.","La cassa ha due pesi: la corda si spezza.","Conta i pesi: sono due, servono due carrucole.","I due pesi si dividono: adesso regge!","Tocca la ruota della nave: la cassa sale.","Questa è la corda che ti resta.","Qui quattro sono troppe: tiri molta più corda.","La corda è finita: la cassa resta a metà.","Tocca a te: conta i pesi."];
-async function tutorial(){const mio=++turno,ok=()=>mio===turno,punta=$('#puntatore'),f=$('#freccia'),vai=(x,y)=>{punta.style.left=x+'px';punta.style.top=y+'px';},mostra=v=>v?punta.removeAttribute('hidden'):punta.setAttribute('hidden','');posa('cassa');pesiOra=2;numero=1;punta.style.transition='left .6s,top .6s,transform .12s';cambia('tutorial');
+async function tutorial(){if(!await introduzione())return;const mio=++turno,ok=()=>mio===turno,punta=$('#puntatore'),f=$('#freccia'),vai=(x,y)=>{punta.style.left=x+'px';punta.style.top=y+'px';},mostra=v=>v?punta.removeAttribute('hidden'):punta.setAttribute('hidden','');posa('cassa');pesiOra=2;numero=1;punta.style.transition='left .6s,top .6s,transform .12s';cambia('tutorial');
  if(!await di('tut_chi')||!ok())return;
  f.hidden=false;f.style.transform='';{const p=sch(piano,RW,A,0);puntaA(f,p[0]-105,p[1]);}if(!await di('tut_cosa')||!ok())return;f.hidden=true;
  pesiOra=1;cambia('tutorialPesi');if(!await di('tut_una')||!ok())return;await aspetta(500);if(!ok())return;
@@ -749,9 +777,43 @@ window.PREMIAZIONE=function(b){if($('#premio'))return true;fase='finito';vista()
 disegnaTappe();cambia('inizio');posa(LIVELLI[liv].nome);numero=1;$('#buio').className='';$('#inizio').hidden=false;
 $('#start').onclick=()=>{Suono.sblocca();$('#inizio').hidden=true;apri(liv);};
 window.__distrazioni=Object.keys(intrusi);
-window.__tesoro={stato:()=>({fase,liv,numero,giri,errs,alza,meta,oggetto,intruso:intruso&&intruso.nome,sbagliate:[...sbagliate]}),apri(n){localStorage.setItem('tesoro-tutorial','1');$('#inizio').hidden=true;return apri(n);},scegli,tira,GIUSTE,LIVELLI,ferma,
+window.__tesoro={intro(){$('#inizio').hidden=true;introVista=false;return tutorial();},stato:()=>({fase,liv,numero,giri,errs,alza,meta,oggetto,intruso:intruso&&intruso.nome,sbagliate:[...sbagliate]}),apri(n){localStorage.setItem('tesoro-tutorial','1');$('#inizio').hidden=true;return apri(n);},scegli,tira,GIUSTE,LIVELLI,ferma,
  mostra(nome,n,v){fermoGioco=true;turno++;$('#inizio').hidden=true;posa(nome);pesiOra=0;numero=n;scendi=0;alza=meta=v;},
  intruso(n){$('#inizio').hidden=true;intruso={nome:n,t:0,detto:false};},fermaA(t){fermaT=t;},libera(){fermaT=0;fermoGioco=false;},fermo:()=>fermoGioco,premio(nome){$('#inizio').hidden=true;turno++;posa(nome);numero=GIUSTE((LIVELLI.find(l=>l.nome===nome)||{pesi:2}).pesi);alza=meta=1;uscito=true;cambia('vinto');premio={nome,t:0,passo:0};}};
+/* ---------- introduzione: una volta sola, prima del tutorial (copione: introduzione.md) ---------- */
+casco.visible=false;let introVista=false;const palo=piano.children.find(o=>o.geometry&&o.geometry.type==='CylinderGeometry'&&Math.abs(o.position.z+.47)<.001&&Math.abs(o.position.y-(11.2+16.5+H)/2)<.001);const dolce=k=>k*k*(3-2*k);
+// da sotto l'acqua ballatoio, argano e palo si vedrebbero attraverso il mare: si tagliano al pelo dell'acqua (fuori dall'introduzione il taglio e' lontanissimo)
+const pelo=new THREE.Plane(V(0,1,0),1e4),tagliaPelo=()=>{const c=cam.position;if(c.y>=SUP)pelo.set(V(0,1,0),1e4);else pelo.setFromNormalAndCoplanarPoint(V(0,c.z-ZF,SUP-c.y).normalize(),V(0,SUP,ZF));};
+{R.localClippingEnabled=true;const copie=new Map();for(const g of[mensola,argano,palo])g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!copie.has(m)){const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.clippingPlanes=[pelo];copie.set(m,c);}o.material=copie.get(m);});}
+// la camera va da dov'e' a un punto nuovo, con partenza e arrivo dolci; poi continua a scivolare piano
+const camVa=(p,g,sec)=>{const c=introC;c.p0=c.p.clone();c.g0=c.g.clone();c.p1=V(...p);c.g1=V(...g);c.t=0;c.sec=sec;};
+function muoviIntro(dt){const c=introC,t=T.value;c.t+=dt;c.tt+=dt;const k=dolce(Math.min(1,c.t/c.sec));c.p.lerpVectors(c.p0,c.p1,k);c.g.lerpVectors(c.g0,c.g1,k);cam.position.copy(c.p);cam.position.x+=Math.sin(c.tt*.5)*.16;cam.position.y+=Math.sin(c.tt*.7)*.07;cam.lookAt(c.g);cam.updateMatrixWorld();tagliaPelo();
+
+ // la ciurma tira: il forziere si alza, la corda scivola e lui ricade con un tonfo
+ if(c.sforzo>=0){c.sforzo+=dt;const w=c.sforzo,h=c.alto;alza=meta=w<.85?h*dolce(w/.85):w<1.1?h+Math.sin(w*95)*.0018:Math.max(0,h*(1-Math.pow((w-1.1)/c.cade,2)));dondola=w<1.1+c.cade?Math.sin(w*6)*.05:0;if(w>1.1&&!c.tesa){c.tesa=true;Suono.suona('tesa',.7);}
+  if(w>1.1+c.cade){c.sforzo=-1;const f=c.alto/.12;scossa=.5*f;Suono.suona('tonfo',1);spruzza(Math.round(34*f),0,.75,.6,{...SABBIA,raggio:1.6,largo:1.7+f*.8,su:1.2+f*.6});lanciaMonete(Math.round(6*f),0,2.1,.2,2.2+f*.7);}}
+ const te=OGG.tesoro.coperchio;if(c.apre>=0){c.apre+=dt;const q=Math.min(1,c.apre/.9);te.rotation.x=-1.45*dolce(q)*(1+.06*Math.sin(c.apre*9)*Math.exp(-c.apre*2));}
+ const p=intrusi.palombaro;if(c.sale>=0){c.sale+=dt;const q=Math.min(1,c.sale/1.15),e=1-Math.pow(1-q,3);p.visible=true;p.position.set(7.4,4.6+6.3*e+Math.sin(t*1.6)*.09,-.6);p.rotation.set(Math.sin(c.sale*1.7)*.05,-.1+Math.sin(c.sale*1.3)*.16,Math.sin(c.sale*2.6)*.08+(c.vola>1.2?Math.sin(c.vola*7)*.09*Math.min(1,c.vola-1.2):0));if(!c.fuori&&p.position.y>9.4){c.fuori=true;Suono.suona('splash',.8);spruzza(70,7.4,SUP,.7,{...GOCCE,raggio:1.6,largo:2.6,su:6});}}
+ if(c.vola>=0){c.vola+=dt;const w=c.vola,K=[[0,c.da,c.dq],[1.1,V(.35,-.35,-3.6),0],[2.9,V(.3,-.25,-3.2),0],[3.7,V(0,.42,-.6),1]];let i=0;while(i<K.length-2&&w>K[i+1][0])i++;const a=K[i],b=K[i+1],q=dolce(Math.min(1,Math.max(0,(w-a[0])/(b[0]-a[0])))),pos=x=>x===c.da?c.da:cam.localToWorld(x[1]?x.clone():x.clone());
+  const A_=i===0?c.da:cam.localToWorld(a[1].clone()),B_=cam.localToWorld(b[1].clone());casco.position.lerpVectors(A_,B_,q);if(i===0)casco.position.y+=Math.sin(q*Math.PI)*.5;
+  const gira=n=>cam.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.12-1.25*n,Math.sin(w*2.2)*.16*(1-n),0)));casco.quaternion.copy(i===0?c.dq.clone().slerp(gira(0),q):gira(a[2]+(b[2]-a[2])*q));}}
+function fineIntro(){introC=null;pelo.set(V(0,1,0),1e4);spalle.visible=false;braccioLungo.visible=true;oro.metalness=.55;oro.emissive.set('#5a3300');oro.color.set('#ffbf38');introVista=true;intrusi.palombaro.visible=false;intrusi.palombaro.rotation.set(0,-.38,0);intrusi.palombaro.calzino.visible=true;cascoMano();casco.visible=false;dondola=0;meta=alza=0;$('#freccia').hidden=true;}
+// vero se si puo' passare al tutorial, falso se nel frattempo e' partito altro
+async function introduzione(){if(introVista)return true;const mio=++turno,ok=()=>mio===turno;posa('tesoro');bocche.visible=false;pesiOra=0;numero=4;scendi=0;cambia('intro');oro.emissive.set('#a84c00');oro.color.set('#ff9a10');oro.metalness=.9;intrusi.palombaro.calzino.visible=false;spalle.visible=true;braccioLungo.visible=false;cascoMano();casco.visible=true;
+ introC={p:V(14,9.2,13.5),g:V(9.6,12.4,-6),t:0,tt:0,sec:1,apre:-1,sforzo:-1,sale:-1,vola:-1};camVa([2.8,9.1,17.5],[3.4,11.2,-4],4.6);
+ if(!await di('intro_cerca')||!ok())return false;
+ camVa([-1.2,3.4,9.4],[0,2.3,0],2.1);await aspetta(1250);if(!ok())return false;introC.apre=0;Suono.suona('moneta',.7);if(!await di('intro_eccolo')||!ok())return false;
+ camVa([-.5,4.1,11],[.2,3.7,0],1.3);await aspetta(700);if(!ok())return false;const v=di('intro_nessuno');
+ // due tentativi: il secondo arriva piu' in alto e ricade piu' forte
+ for(const h of[.12,.30]){await aspetta(250);if(!ok())return false;introC.alto=h;introC.cade=h>.2?.48:.34;introC.tesa=false;introC.sforzo=0;Suono.suona(h>.2?'ruota2':'ruota1',.7);await aspetta(1750);if(!ok())return false;}
+ if(!await v||!ok())return false;await aspetta(750);if(!ok())return false;
+ camVa([4.7,9.5,8.6],[4.9,12.15,0],1.5);await aspetta(800);if(!ok())return false;introC.sale=0;await aspetta(650);if(!ok())return false;if(!await di('intro_serve')||!ok())return false;
+ scene.attach(casco);introC.da=casco.position.clone();introC.dq=casco.quaternion.clone();introC.vola=0;const v2=di('intro_seitu');await aspetta(3300);if(!ok())return false;if(!await v2||!ok())return false;
+ $('#buio').className='su';await aspetta(380);if(!ok())return false;fineIntro();$('#buio').className='';return true;}
+function saltaIntro(){fineIntro();$('#buio').className='';tutorial();}
+
+// di chi parla ogni scena, per la misura del realismo: l'argano della nave, il forziere, il casco; nel gioco sempre l'oggetto appeso
+window.__realismo.protagonista=()=>!introC?carico:introC.sale>=0?casco:introC.apre>=0?carico:argano;
 
 window.__pronta=true;
 </script></body></html>
