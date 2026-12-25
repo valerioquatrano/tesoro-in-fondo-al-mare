@@ -1,0 +1,9 @@
+{
+ "personaggio": "Narratrice, palombaro, vecchio, capitano",
+ "tipo": "umano",
+ "effetto": "nessuno",
+ "tono_hz": [
+  70,
+  320
+ ]
+}
